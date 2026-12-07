@@ -159,4 +159,60 @@ function renderDrop11(){const grid=$('grid11');grid.replaceChildren();data.forEa
 })();
 
 </script>
+<script>/* pixel_meta_drop */
+/* Píxel de Meta para ondinas.luzeroatelier.com (Radar · 2026-12-07)
+   - Píxel "by SASP's pixel" 1350535009036929 (el mismo que usa Shopify → el embudo queda unido)
+   - Consentimiento: no se carga nada hasta que la visitante acepta (RGPD/LSSI). Se guarda en localStorage.
+   - Eventos: PageView · DesbloqueoDrop (clave correcta) · ClicPiezaOndina (botón hacia Shopify, con la pieza)
+   La compra (Purchase) la mide Shopify con el mismo píxel + API de conversiones. */
+(function () {
+  var PIXEL = '1350535009036929', KEY = 'luzero_cookies_medicion';
+
+  function loadPixel() {
+    if (window.fbq) return;
+    !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+    fbq('init', PIXEL);
+    fbq('track', 'PageView');
+    watch();
+  }
+
+  function track(name, params) { if (window.fbq) fbq('trackCustom', name, params || {}); }
+
+  function watch() {
+    // Desbloqueo: #inside deja de estar oculto tras meter la clave
+    var inside = document.getElementById('inside'), sent = false;
+    if (inside) new MutationObserver(function () {
+      if (!sent && !inside.hidden) { sent = true; track('DesbloqueoDrop', { content_category: 'Ondinas' }); }
+    }).observe(inside, { attributes: true, attributeFilter: ['hidden'] });
+
+    // Clic hacia Shopify (ficha o pago)
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('a[href*="luzeroatelier.com/products/ondinas-"],a[href*="luzeroatelier.com/cart/"]');
+      if (!a || a.classList.contains('ond-sold')) return;
+      var m = a.href.match(/ondinas-([a-z0-9-]+)/), pieza = m ? m[1] : 'checkout';
+      track('ClicPiezaOndina', { content_name: pieza, content_category: 'Ondinas' });
+    }, true);
+  }
+
+  function banner() {
+    var css = '#ckLz{position:fixed;left:16px;right:16px;bottom:16px;z-index:99999;max-width:560px;margin:0 auto;background:#0f1a2b;color:#f3ece0;border:1px solid rgba(201,169,110,.45);border-radius:14px;padding:18px 20px;font:14px/1.5 Georgia,serif;box-shadow:0 12px 40px rgba(0,0,0,.35)}' +
+      '#ckLz p{margin:0 0 12px}#ckLz div{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}' +
+      '#ckLz button{font:600 13px/1 system-ui,sans-serif;letter-spacing:.04em;padding:11px 18px;border-radius:999px;cursor:pointer;border:1px solid #c9a96e}' +
+      '#ckLz .ok{background:#c9a96e;color:#0f1a2b}#ckLz .no{background:transparent;color:#f3ece0}';
+    var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+    var d = document.createElement('div'); d.id = 'ckLz'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Cookies');
+    d.innerHTML = '<p>Usamos cookies de medición de Meta para saber qué piezas os gustan y mejorar nuestros anuncios. ¿Nos dejas usarlas?</p>' +
+      '<div><button type="button" class="no">Rechazar</button><button type="button" class="ok">Aceptar</button></div>';
+    document.body.appendChild(d);
+    d.querySelector('.ok').onclick = function () { localStorage.setItem(KEY, 'si'); d.remove(); loadPixel(); };
+    d.querySelector('.no').onclick = function () { localStorage.setItem(KEY, 'no'); d.remove(); };
+  }
+
+  function start() {
+    var v = null; try { v = localStorage.getItem(KEY); } catch (e) {}
+    if (v === 'si') loadPixel(); else if (v !== 'no') banner();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+</script>
 </body></html>
